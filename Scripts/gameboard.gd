@@ -31,6 +31,10 @@ func _process(_delta: float) -> void:
 		blocks[falling_pos].append(falling_block)
 		falling_block = null
 		wait_timer.start()
+		var check = true
+		
+		while check:
+			check = check_for_tetrominos()
 	
 	if Input.is_action_just_pressed("Left") and falling_pos != 0 and falling_block != null:
 		falling_block.position.x -= block_length
@@ -38,9 +42,9 @@ func _process(_delta: float) -> void:
 	if Input.is_action_just_pressed("Right") and falling_pos != 4 and falling_block != null:
 		falling_block.position.x += block_length
 		falling_pos += 1
-	if Input.is_action_pressed("Down") and falling_block != null and not down_delay :
-		falling_block.position.y += block_length
+	if Input.is_action_pressed("Down") and falling_block != null and not down_delay:
 		down_delay = true
+		falling_block.position.y = min(falling_block.position.y + block_length, _bottom_position())
 		down_delay_timer.start()
 	
 	
@@ -58,7 +62,7 @@ func create_block():
 	
 
 func _on_falling_timer_timeout():
-	falling_block.position.y += block_length
+	falling_block.position.y = min(falling_block.position.y + block_length, _bottom_position())
 	
 func _on_wait_timer_timeout():
 	create_block()
@@ -69,7 +73,228 @@ func _on_down_delay_timer_timeout():
 	
 	
 func _reached_bottom() -> bool:
+	var bottom = _bottom_position()
+	return bottom == falling_block.position.y
+
+
+func _bottom_position() -> int:
 	var stack_height = blocks[falling_pos].size() * block_length
 	var board_height = block_length * 7
-	var bottom = board_height - stack_height - block_length
-	return bottom == falling_block.position.y
+	return board_height - stack_height - block_length
+
+
+func count(number, arr):
+	return arr.size() + number
+
+func check_for_tetrominos() -> bool:
+	if blocks.reduce(count, 0) < 4:
+		return false
+		
+	# straight vertical
+	for col in blocks:
+		if col.size() > 3:
+			var colour = ""
+			var matches = []
+			for block in col:
+				if block.colour != colour:
+					matches = [block]
+					colour = block.colour
+				else:
+					matches.append(block)
+					
+				if matches.size() == 4:
+					var col_index = blocks.find(col)
+					for b in matches:
+						var block_index = blocks[col_index].find(b)
+						_remove_block(col_index, block_index)
+						
+					return true
+						
+	# straight horizontal
+	for col in 2:
+		for row in blocks[col].size():
+			var colour = blocks[col][row].colour
+			if blocks[col + 1].size() > row and blocks[col + 2].size() > row and blocks[col + 3].size() > row:
+				if blocks[col + 1][row].colour == colour and blocks[col + 2][row].colour == colour and blocks[col + 3][row].colour == colour:
+					for i in 4:
+						_remove_block(col + i, row)
+						
+					return true
+					
+	for col in 4:
+		for row in blocks[col].size() -1:
+			var colour = blocks[col][row].colour
+			
+			# square
+			if blocks[col + 1].size() > row + 1:
+				if blocks[col][row + 1].colour == colour and blocks[col + 1][row].colour == colour and blocks[col + 1][row + 1].colour == colour:
+					_remove_block(col, row, 2)
+					_remove_block(col + 1, row, 2)
+					return true
+			
+			#  0
+			# 00
+			# 0
+			if blocks[col].size() > row + 1 and blocks[col + 1].size() > row + 2:
+				if blocks[col][row + 1].colour == colour and blocks[col + 1][row + 1].colour == colour and blocks[col + 1][row + 2].colour == colour:
+					_remove_block(col, row, 2)
+					_remove_block(col + 1, row + 1, 2)
+					return true
+		
+		for row in blocks[col].size() - 2:
+			var colour = blocks[col][row].colour
+			
+			# T pointing right
+			if blocks[col].size() > row + 2 and blocks[col + 1].size() > row + 1:
+				if blocks[col][row + 1].colour == colour and blocks[col][row + 2].colour == colour and blocks[col + 1][row + 1].colour == colour:
+					_remove_block(col, row, 3)
+					_remove_block(col + 1, row + 1)
+					return true
+			
+			# L
+			if blocks[col].size() > row + 2 and blocks[col + 1].size() > row:
+				if blocks[col][row + 1].colour == colour and blocks[col][row + 2].colour == colour and blocks[col + 1][row].colour == colour:
+					_remove_block(col, row, 3)
+					_remove_block(col + 1, row)
+					return true
+			
+			# 00
+			# 0
+			# 0
+			if blocks[col].size() > row + 2 and blocks[col + 1].size() > row + 2:
+				if blocks[col][row + 1].colour == colour and blocks[col][row + 2].colour == colour and blocks[col + 1][row + 2].colour == colour:
+					_remove_block(col, row, 3)
+					_remove_block(col + 1, row + 2)
+					return true
+		
+		# J
+		for row in blocks[col].size():
+			var colour = blocks[col][row].colour
+			if blocks[col + 1].size() > row + 2:
+				if blocks[col + 1][row].colour == colour and blocks[col + 1][row + 1].colour == colour and blocks[col + 1][row + 2].colour == colour:
+					_remove_block(col, row)
+					_remove_block(col + 1, row, 3)
+					return true
+	
+	for col in range(1,4):
+		for row in blocks[col].size() -1:
+			var colour = blocks[col][row].colour
+			
+			# T
+			if blocks[col].size() > row + 1 and blocks[col - 1].size() > row + 1 and blocks[col + 1].size() > row + 1:
+				if blocks[col][row + 1].colour == colour and blocks[col - 1][row + 1].colour == colour and blocks[col + 1][row + 1].colour == colour:
+					_remove_block(col, row, 2)
+					_remove_block(col - 1, row + 1)
+					_remove_block(col + 1, row + 1)
+					return true
+			
+			# Z
+			if blocks[col].size() > row + 1 and blocks[col - 1].size() > row + 1 and blocks[col + 1].size() > row:
+				if blocks[col][row + 1].colour == colour and blocks[col - 1][row + 1].colour == colour and blocks[col + 1][row].colour == colour:
+					_remove_block(col, row, 2)
+					_remove_block(col - 1, row + 1)
+					_remove_block(col + 1, row)
+					return true
+	
+	for col in range(1, 5):
+		for row in blocks[col].size() - 2:
+			var colour = blocks[col][row].colour
+			
+			# T pointing left
+			if blocks[col].size() > row + 2 and blocks[col - 1].size() > row + 1:
+				if blocks[col][row + 1].colour == colour and blocks[col][row + 2].colour == colour and blocks[col - 1][row + 1].colour == colour:
+					_remove_block(col, row, 3)
+					_remove_block(col - 1, row + 1)
+					return true
+			
+			# 00
+			#  0
+			#  0
+			if blocks[col].size() > row + 2 and blocks[col - 1].size() > row + 2:
+				if blocks[col][row + 1].colour == colour and blocks[col][row + 2].colour == colour and blocks[col - 1][row + 2].colour == colour:
+					_remove_block(col, row, 3)
+					_remove_block(col - 1, row + 2)
+					return true
+		
+		# 0
+		# 00
+		#  0
+		for row in blocks[col].size() - 1:
+			var colour = blocks[col][row].colour
+			if blocks[col].size() > row + 1 and blocks[col - 1].size() > row + 2:
+				if blocks[col][row + 1].colour == colour and blocks[col - 1][row + 1].colour == colour and blocks[col - 1][row + 2].colour == colour:
+					_remove_block(col, row, 2)
+					_remove_block(col - 1, row + 1, 2)
+					return true
+	
+	for col in 3:
+		for row in blocks[col].size():
+			var colour = blocks[col][row].colour
+			
+			# T pointing up
+			if blocks[col + 1].size() > row + 1 and blocks[col + 2].size() > row:
+				if blocks[col + 1][row].colour == colour and blocks[col + 1][row + 1].colour == colour and blocks[col + 2][row].colour == colour:
+					_remove_block(col, row)
+					_remove_block(col + 1, row, 2)
+					_remove_block(col + 2, row)
+					return true
+			
+			#   0
+			# 000
+			if blocks[col + 1].size() > row and blocks[col + 2].size() > row + 1:
+				if blocks[col + 1][row].colour == colour and blocks[col + 2][row].colour == colour and blocks[col + 2][row + 1].colour == colour:
+					_remove_block(col, row)
+					_remove_block(col + 1, row)
+					_remove_block(col + 2, row, 2)
+					return true
+			
+			# S
+			if blocks[col + 1].size() > row + 1 and blocks[col + 2].size() > row + 1:
+				if blocks[col + 1][row].colour == colour and blocks[col + 1][row + 1].colour == colour and blocks[col + 2][row + 1].colour == colour:
+					_remove_block(col, row)
+					_remove_block(col + 1, row, 2)
+					_remove_block(col + 2, row + 1)
+					return true
+	
+		for row in blocks[col].size() - 1:
+			var colour = blocks[col][row].colour
+			
+			# 000
+			# 0
+			if blocks[col].size() > row + 1 and blocks[col + 1].size() > row + 1 and blocks[col + 2].size() > row + 1:
+				if blocks[col][row + 1].colour == colour and blocks[col + 1][row + 1].colour == colour and blocks[col + 2][row + 1].colour == colour:
+					_remove_block(col, row, 2)
+					_remove_block(col + 1, row + 1)
+					_remove_block(col + 2, row + 1)
+					return true
+		
+			# 0
+			# 000
+			if blocks[col].size() > row + 1 and blocks[col + 1].size() > row and blocks[col + 2].size() > row:
+				if blocks[col][row + 1].colour == colour and blocks[col + 1][row].colour == colour and blocks[col + 2][row].colour == colour:
+					_remove_block(col, row, 2)
+					_remove_block(col + 1, row)
+					_remove_block(col + 2, row)
+					return true
+	
+	# 000
+	#   0
+	for col in range(2, 5):
+		for row in blocks[col].size() - 1:
+			var colour = blocks[col][row].colour
+			if blocks[col].size() > row + 1 and blocks[col - 1].size() > row + 1 and blocks[col - 2].size() > row + 1:
+				if blocks[col][row + 1].colour == colour and blocks[col - 1][row + 1].colour == colour and blocks[col - 2][row + 1].colour == colour:
+					_remove_block(col, row, 2)
+					_remove_block(col - 1, row + 1)
+					_remove_block(col - 2, row + 1)
+					return true
+	
+	return false
+
+func _remove_block(col, row, blockCount = 1):
+	for i in blockCount:
+		remove_child(blocks[col][row])
+		blocks[col].remove_at(row)
+		
+	for i in range(row, blocks[col].size()):
+		blocks[col][i].position.y += block_length * blockCount
