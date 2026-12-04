@@ -18,6 +18,9 @@ texture_region_size = Vector2i(23, 23)
 tile_size = Vector2i(23, 23)
 sources/1 = SubResource("TileSetAtlasSource_idj7w")
 
+[sub_resource type="LabelSettings" id="LabelSettings_g4v7s"]
+font_size = 40
+
 [node name="Node2D" type="Node2D" unique_id=501384800]
 
 [node name="Background" type="TextureRect" parent="." unique_id=2122705051]
@@ -60,3 +63,13 @@ tile_set = SubResource("TileSet_kln2b")
 
 [node name="Gameboard" parent="." unique_id=1297058731 instance=ExtResource("2_kln2b")]
 position = Vector2(402, 115)
+
+[node name="Score" type="Label" parent="." unique_id=2134354787]
+offset_left = 403.0
+offset_top = 48.0
+offset_right = 746.0
+offset_bottom = 107.0
+text = "0"
+label_settings = SubResource("LabelSettings_g4v7s")
+horizontal_alignment = 1
+vertical_alignment = 1

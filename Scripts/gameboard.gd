@@ -9,6 +9,9 @@ var falling_pos = 2
 var blocks = [[], [], [], [], []]
 var down_delay = false
 var down_delay_timer: Timer
+var level = 1
+var score = 0
+var drop_score = 0
 
 func _ready() -> void:
 	create_block()
@@ -32,9 +35,16 @@ func _process(_delta: float) -> void:
 		falling_block = null
 		wait_timer.start()
 		var check = true
+		var matches = 0
 		
 		while check:
 			check = check_for_tetrominos()
+			
+			if check:
+				matches += 1
+				
+		if matches > 0:
+			_update_score(matches)
 	
 	if Input.is_action_just_pressed("Left") and falling_pos != 0 and falling_block != null:
 		falling_block.position.x -= block_length
@@ -46,6 +56,7 @@ func _process(_delta: float) -> void:
 		down_delay = true
 		falling_block.position.y = min(falling_block.position.y + block_length, _bottom_position())
 		down_delay_timer.start()
+		drop_score += 1
 	
 	
 func create_block():
@@ -291,10 +302,36 @@ func check_for_tetrominos() -> bool:
 	
 	return false
 
-func _remove_block(col, row, blockCount = 1):
-	for i in blockCount:
+func _remove_block(col, row, block_count = 1):
+	for i in block_count:
 		remove_child(blocks[col][row])
 		blocks[col].remove_at(row)
 		
 	for i in range(row, blocks[col].size()):
-		blocks[col][i].position.y += block_length * blockCount
+		blocks[col][i].position.y += block_length * block_count
+
+
+func _update_score(matches):
+	score += drop_score
+	drop_score = 0
+	
+	if blocks.reduce(count, 0) == 0:
+		if matches == 1:
+			score += 800 * level
+		elif matches == 2:
+			score += 1200 * level
+		elif matches == 3:
+			score += 1800 * level
+		else:
+			score += 2000 * level
+	else:
+		if matches == 1:
+			score += 100 * level
+		elif matches == 2:
+			score += 300 * level
+		elif matches == 3:
+			score += 500 * level
+		else:
+			score += 800 * level
+	
+	$"../Score".text = str(score)
