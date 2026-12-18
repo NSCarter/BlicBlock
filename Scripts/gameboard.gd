@@ -12,6 +12,8 @@ var down_delay_timer: Timer
 var level = 1
 var score = 0
 var drop_score = 0
+var game_over = false
+@export var game_over_scene: PackedScene
 
 func _ready() -> void:
 	create_block()
@@ -33,18 +35,21 @@ func _process(_delta: float) -> void:
 		falling_timer.stop()
 		blocks[falling_pos].append(falling_block)
 		falling_block = null
-		wait_timer.start()
-		var check = true
-		var matches = 0
+		_check_game_over()
 		
-		while check:
-			check = check_for_tetrominos()
+		if not game_over:
+			wait_timer.start()
+			var check = true
+			var matches = 0
 			
-			if check:
-				matches += 1
+			while check:
+				check = check_for_tetrominos()
 				
-		if matches > 0:
-			_update_score(matches)
+				if check:
+					matches += 1
+					
+			if matches > 0:
+				_update_score(matches)
 	
 	if Input.is_action_just_pressed("Left") and falling_pos != 0 and falling_block != null:
 		falling_block.position.x -= block_length
@@ -335,3 +340,15 @@ func _update_score(matches):
 			score += 800 * level
 	
 	$"../Score".text = str(score)
+
+
+func _check_game_over():
+	for col in blocks:
+		if col.size() == 7:
+			_display_game_over()
+
+
+func _display_game_over():
+	game_over = true
+	var scene = game_over_scene.instantiate()
+	get_parent().add_child(scene)

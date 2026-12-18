@@ -3,6 +3,7 @@
 [ext_resource type="Texture2D" uid="uid://c6v41nnb7x2ug" path="res://Assets/Images/Background.png" id="1_r150o"]
 [ext_resource type="Texture2D" uid="uid://bufroqcuonrfp" path="res://Assets/Images/Tilemap.png" id="2_idj7w"]
 [ext_resource type="PackedScene" uid="uid://d1yi0jlnftuax" path="res://Scenes/Gameboard.tscn" id="2_kln2b"]
+[ext_resource type="PackedScene" uid="uid://bqdekloae84pj" path="res://Scenes/GameOver.tscn" id="4_rgh2o"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_idj7w"]
 texture = ExtResource("2_idj7w")
@@ -63,6 +64,7 @@ tile_set = SubResource("TileSet_kln2b")
 
 [node name="Gameboard" parent="." unique_id=1297058731 instance=ExtResource("2_kln2b")]
 position = Vector2(402, 115)
+game_over_scene = ExtResource("4_rgh2o")
 
 [node name="Score" type="Label" parent="." unique_id=2134354787]
 offset_left = 403.0

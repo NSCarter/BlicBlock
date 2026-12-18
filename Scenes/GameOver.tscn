@@ -1,0 +1,18 @@
+[gd_scene format=3 uid="uid://bqdekloae84pj"]
+
+[ext_resource type="Script" uid="uid://bsj73nfu2aovq" path="res://Scripts/game_over_text.gd" id="2_k52d1"]
+
+[node name="Node2D" type="Node2D" unique_id=497432813]
+
+[node name="ColorRect" type="ColorRect" parent="." unique_id=364403646]
+offset_right = 1154.0
+offset_bottom = 652.0
+color = Color(0, 0, 0, 0.6117647)
+
+[node name="GameOverText" type="Label" parent="." unique_id=737131738]
+offset_left = 497.0
+offset_top = -47.0
+offset_right = 618.0
+offset_bottom = -7.0
+text = "GAME OVER"
+script = ExtResource("2_k52d1")
