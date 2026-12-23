@@ -1,5 +1,7 @@
 extends Node2D
 
+signal game_over_signal
+
 const colours = ["blue", "green", "pink", "yellow"]
 const block_length = 69
 var falling_block: Block
@@ -12,11 +14,9 @@ var down_delay_timer: Timer
 var level = 1
 var score = 0
 var drop_score = 0
-var game_over = false
-@export var game_over_scene: PackedScene
+var game_over = true
 
 func _ready() -> void:
-	create_block()
 	wait_timer = Timer.new()
 	add_child(wait_timer)
 	wait_timer.timeout.connect(_on_wait_timer_timeout)
@@ -29,8 +29,12 @@ func _ready() -> void:
 	down_delay_timer.timeout.connect(_on_down_delay_timer_timeout)
 	add_child(down_delay_timer)
 	
+	get_parent().start_game_signal.connect(_start_game)
 
 func _process(_delta: float) -> void:
+	if game_over:
+		return
+	
 	if falling_block && _reached_bottom():
 		falling_timer.stop()
 		blocks[falling_pos].append(falling_block)
@@ -345,10 +349,10 @@ func _update_score(matches):
 func _check_game_over():
 	for col in blocks:
 		if col.size() == 7:
-			_display_game_over()
+			game_over = true
+			game_over_signal.emit()
 
 
-func _display_game_over():
-	game_over = true
-	var scene = game_over_scene.instantiate()
-	get_parent().add_child(scene)
+func _start_game():
+	game_over = false
+	create_block()
