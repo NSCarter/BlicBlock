@@ -6,6 +6,7 @@ const colours = ["blue", "green", "pink", "yellow"]
 const block_length = 69
 var falling_block: Block
 var falling_timer: Timer
+var falling_time = 1.0
 var wait_timer: Timer
 var falling_pos = 2
 var blocks = [[], [], [], [], []]
@@ -54,6 +55,7 @@ func _process(_delta: float) -> void:
 					
 			if matches > 0:
 				_update_score(matches)
+				falling_time -= 0.01
 	
 	if Input.is_action_just_pressed("Left") and falling_pos != 0 and falling_block != null:
 		falling_block.position.x -= block_length
@@ -77,7 +79,7 @@ func create_block():
 	falling_timer = Timer.new()
 	add_child(falling_timer)
 	falling_timer.timeout.connect(_on_falling_timer_timeout)
-	falling_timer.wait_time = 1.0
+	falling_timer.wait_time = falling_time
 	falling_timer.start()
 	
 
