@@ -16,6 +16,7 @@ var level = 1
 var score = 0
 var drop_score = 0
 var game_over = true
+var next_colours = []
 
 func _ready() -> void:
 	wait_timer = Timer.new()
@@ -31,6 +32,9 @@ func _ready() -> void:
 	add_child(down_delay_timer)
 	
 	get_parent().start_game_signal.connect(_start_game)
+	
+	next_colours = [colours.pick_random(), colours.pick_random()]
+	_refresh_next_blocks()
 
 func _process(_delta: float) -> void:
 	if game_over:
@@ -71,7 +75,7 @@ func _process(_delta: float) -> void:
 	
 	
 func create_block():
-	var colour = colours.pick_random()
+	var colour = next_colours[0]
 	var block = Block.new(colour)
 	block.position.x = block_length * 2
 	add_child(block)
@@ -82,6 +86,10 @@ func create_block():
 	falling_timer.wait_time = falling_time
 	falling_timer.start()
 	
+	next_colours.pop_front()
+	next_colours.append(colours.pick_random())
+	_refresh_next_blocks()
+
 
 func _on_falling_timer_timeout():
 	falling_block.position.y = min(falling_block.position.y + block_length, _bottom_position())
@@ -358,3 +366,10 @@ func _check_game_over():
 func _start_game():
 	game_over = false
 	create_block()
+
+
+func _refresh_next_blocks():
+	var block = Block.new(next_colours[0])
+	$"../Next1".add_child(block)
+	block = Block.new(next_colours[1])
+	$"../Next2".add_child(block)
