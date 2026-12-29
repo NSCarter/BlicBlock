@@ -17,6 +17,9 @@ var score = 0
 var drop_score = 0
 var game_over = true
 var next_colours = []
+var animating_next_blocks = false
+var next_blocks_movement = 0
+var next_colour: String
 
 func _ready() -> void:
 	wait_timer = Timer.new()
@@ -33,8 +36,10 @@ func _ready() -> void:
 	
 	get_parent().start_game_signal.connect(_start_game)
 	
-	next_colours = [colours.pick_random(), colours.pick_random()]
+	next_colours = [colours.pick_random(), colours.pick_random(), colours.pick_random()]
 	_refresh_next_blocks()
+	animating_next_blocks = true
+	next_colour = next_colours[0]
 
 func _process(_delta: float) -> void:
 	if game_over:
@@ -48,6 +53,7 @@ func _process(_delta: float) -> void:
 		
 		if not game_over:
 			wait_timer.start()
+			animating_next_blocks = true
 			var check = true
 			var matches = 0
 			
@@ -73,10 +79,11 @@ func _process(_delta: float) -> void:
 		down_delay_timer.start()
 		drop_score += 1
 	
+	if animating_next_blocks:
+		_animate_next_blocks()
 	
 func create_block():
-	var colour = next_colours[0]
-	var block = Block.new(colour)
+	var block = Block.new(next_colour)
 	block.position.x = block_length * 2
 	add_child(block)
 	falling_block = block
@@ -85,23 +92,21 @@ func create_block():
 	falling_timer.timeout.connect(_on_falling_timer_timeout)
 	falling_timer.wait_time = falling_time
 	falling_timer.start()
-	
-	next_colours.pop_front()
-	next_colours.append(colours.pick_random())
-	_refresh_next_blocks()
 
 
 func _on_falling_timer_timeout():
 	falling_block.position.y = min(falling_block.position.y + block_length, _bottom_position())
-	
+
+
 func _on_wait_timer_timeout():
 	create_block()
 	falling_pos = 2
-	
+
+
 func _on_down_delay_timer_timeout():
 	down_delay = false
-	
-	
+
+
 func _reached_bottom() -> bool:
 	var bottom = _bottom_position()
 	return bottom == falling_block.position.y
@@ -115,6 +120,7 @@ func _bottom_position() -> int:
 
 func count(number, arr):
 	return arr.size() + number
+
 
 func check_for_tetrominos() -> bool:
 	if blocks.reduce(count, 0) < 4:
@@ -321,6 +327,7 @@ func check_for_tetrominos() -> bool:
 	
 	return false
 
+
 func _remove_block(col, row, block_count = 1):
 	for i in block_count:
 		remove_child(blocks[col][row])
@@ -373,3 +380,22 @@ func _refresh_next_blocks():
 	$"../Next1".add_child(block)
 	block = Block.new(next_colours[1])
 	$"../Next2".add_child(block)
+	block = Block.new(next_colours[2])
+	$"../Next3".add_child(block)
+
+func _animate_next_blocks():
+	if next_blocks_movement == block_length + 25:
+		animating_next_blocks = false
+		next_blocks_movement = 0
+		next_colour = next_colours[0]
+		next_colours.pop_front()
+		next_colours.append(colours.pick_random())
+		_refresh_next_blocks()
+		$"../Next1".position.y = 138
+		$"../Next2".position.y = 230
+		$"../Next3".position.y = 322
+	else:
+		next_blocks_movement += 1
+		$"../Next1".position.y -= 1
+		$"../Next2".position.y -= 1
+		$"../Next3".position.y -= 1

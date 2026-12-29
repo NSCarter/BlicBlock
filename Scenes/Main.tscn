@@ -1,9 +1,10 @@
 [gd_scene format=4 uid="uid://y16ro0xe1ulo"]
 
-[ext_resource type="Texture2D" uid="uid://c6v41nnb7x2ug" path="res://Assets/Images/Background.png" id="1_r150o"]
 [ext_resource type="Script" uid="uid://bq2v5xvig1yyn" path="res://Scripts/main.gd" id="1_rgh2o"]
 [ext_resource type="Texture2D" uid="uid://bufroqcuonrfp" path="res://Assets/Images/Tilemap.png" id="2_idj7w"]
 [ext_resource type="PackedScene" uid="uid://d1yi0jlnftuax" path="res://Scenes/Gameboard.tscn" id="2_kln2b"]
+[ext_resource type="Texture2D" uid="uid://62a7uawn4lha" path="res://Assets/Images/BlueBlock.png" id="2_pbw6q"]
+[ext_resource type="Texture2D" uid="uid://7n31vidntgdc" path="res://Assets/Images/BackgroundCutOut.png" id="3_v1gob"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_idj7w"]
 texture = ExtResource("2_idj7w")
@@ -25,10 +26,38 @@ font_size = 40
 [node name="Node2D" type="Node2D" unique_id=501384800]
 script = ExtResource("1_rgh2o")
 
+[node name="BackgroundColourNextBlocks" type="ColorRect" parent="." unique_id=1122529043]
+offset_left = 752.0
+offset_top = 112.0
+offset_right = 888.0
+offset_bottom = 328.0
+color = Color(0, 0, 0, 1)
+
+[node name="Next1" type="TextureRect" parent="." unique_id=2145649820]
+offset_left = 785.0
+offset_top = 138.0
+offset_right = 854.0
+offset_bottom = 207.0
+texture = ExtResource("2_pbw6q")
+
+[node name="Next2" type="TextureRect" parent="." unique_id=506301709]
+offset_left = 785.0
+offset_top = 230.0
+offset_right = 854.0
+offset_bottom = 299.0
+texture = ExtResource("2_pbw6q")
+
+[node name="Next3" type="TextureRect" parent="." unique_id=1158030051]
+offset_left = 785.0
+offset_top = 322.0
+offset_right = 854.0
+offset_bottom = 391.0
+texture = ExtResource("2_pbw6q")
+
 [node name="Background" type="TextureRect" parent="." unique_id=2122705051]
 offset_right = 40.0
 offset_bottom = 40.0
-texture = ExtResource("1_r150o")
+texture = ExtResource("3_v1gob")
 
 [node name="BackgroundColourScore" type="ColorRect" parent="." unique_id=1333020451]
 offset_left = 400.0
@@ -36,13 +65,6 @@ offset_top = 44.0
 offset_right = 752.0
 offset_bottom = 111.0
 color = Color(0.12156863, 0.02745098, 0.16862746, 1)
-
-[node name="BackgroundColourNextBlocks" type="ColorRect" parent="." unique_id=1122529043]
-offset_left = 752.0
-offset_top = 112.0
-offset_right = 888.0
-offset_bottom = 328.0
-color = Color(0, 0, 0, 1)
 
 [node name="BackgroundColourLevel" type="ColorRect" parent="." unique_id=241559755]
 offset_left = 264.0
@@ -75,18 +97,6 @@ text = "0"
 label_settings = SubResource("LabelSettings_g4v7s")
 horizontal_alignment = 1
 vertical_alignment = 1
-
-[node name="Next1" type="TextureRect" parent="." unique_id=2145649820]
-offset_left = 784.0
-offset_top = 138.0
-offset_right = 853.0
-offset_bottom = 207.0
-
-[node name="Next2" type="TextureRect" parent="." unique_id=506301709]
-offset_left = 785.0
-offset_top = 230.0
-offset_right = 854.0
-offset_bottom = 299.0
 
 [node name="GameOverOverlay" type="ColorRect" parent="." unique_id=2073847911]
 visible = false
