@@ -2,7 +2,7 @@ extends Node2D
 
 signal game_over_signal
 
-const colours = ["blue", "green", "pink", "yellow"]
+var colours = ["blue", "green", "pink", "yellow"]
 const block_length = 69
 var falling_block: Block
 var falling_timer: Timer
@@ -21,6 +21,7 @@ var animating_next_blocks = false
 var next_blocks_movement = 0
 var next_colour: String
 var matches_counts = 0
+var extra_colours = ["orange", "red", "white", "purple"]
 
 func _ready() -> void:
 	wait_timer = Timer.new()
@@ -41,6 +42,8 @@ func _ready() -> void:
 	_refresh_next_blocks()
 	animating_next_blocks = true
 	next_colour = next_colours[0]
+	
+	extra_colours.shuffle()
 
 func _process(_delta: float) -> void:
 	if game_over:
@@ -372,6 +375,9 @@ func _update_level(matches):
 		level += 1
 		matches_counts %= 10
 		$"../Level".text = str(level)
+		
+		if not extra_colours.is_empty():
+			colours.append(extra_colours.pop_front())
 
 
 func _check_game_over():
