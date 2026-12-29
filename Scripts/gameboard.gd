@@ -20,6 +20,7 @@ var next_colours = []
 var animating_next_blocks = false
 var next_blocks_movement = 0
 var next_colour: String
+var matches_counts = 0
 
 func _ready() -> void:
 	wait_timer = Timer.new()
@@ -65,6 +66,7 @@ func _process(_delta: float) -> void:
 					
 			if matches > 0:
 				_update_score(matches)
+				_update_level(matches)
 				falling_time -= 0.01
 	
 	if Input.is_action_just_pressed("Left") and falling_pos != 0 and falling_block != null:
@@ -361,6 +363,15 @@ func _update_score(matches):
 			score += 800 * level
 	
 	$"../Score".text = str(score)
+
+
+func _update_level(matches):
+	matches_counts += matches
+	
+	if matches_counts >= 10:
+		level += 1
+		matches_counts %= 10
+		$"../Level".text = str(level)
 
 
 func _check_game_over():

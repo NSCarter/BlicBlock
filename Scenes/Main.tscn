@@ -38,14 +38,12 @@ offset_left = 785.0
 offset_top = 138.0
 offset_right = 854.0
 offset_bottom = 207.0
-texture = ExtResource("2_pbw6q")
 
 [node name="Next2" type="TextureRect" parent="." unique_id=506301709]
 offset_left = 785.0
 offset_top = 230.0
 offset_right = 854.0
 offset_bottom = 299.0
-texture = ExtResource("2_pbw6q")
 
 [node name="Next3" type="TextureRect" parent="." unique_id=1158030051]
 offset_left = 785.0
@@ -94,6 +92,16 @@ offset_top = 48.0
 offset_right = 746.0
 offset_bottom = 107.0
 text = "0"
+label_settings = SubResource("LabelSettings_g4v7s")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Level" type="Label" parent="." unique_id=472518174]
+offset_left = 266.0
+offset_top = 538.0
+offset_right = 395.0
+offset_bottom = 597.0
+text = "1"
 label_settings = SubResource("LabelSettings_g4v7s")
 horizontal_alignment = 1
 vertical_alignment = 1
