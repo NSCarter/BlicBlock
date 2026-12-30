@@ -1,6 +1,7 @@
 extends Node2D
 
 signal start_game_signal
+signal restarting_signal
 
 var target_y = 350
 var speed = 500
@@ -15,6 +16,7 @@ func _ready() -> void:
 	$GameOverOverlay.show()
 	$Cover.show()
 	$Gameboard.game_over_signal.connect(_on_game_over_signal)
+	restarting_signal.emit()
 
 
 func _process(delta: float) -> void:
@@ -29,6 +31,7 @@ func _process(delta: float) -> void:
 
 func _on_reset_timer_timeout() -> void:
 	restarting = true
+	restarting_signal.emit()
 
 
 func _on_start_timer_timeout() -> void:

@@ -37,6 +37,7 @@ func _ready() -> void:
 	add_child(down_delay_timer)
 	
 	get_parent().start_game_signal.connect(_start_game)
+	get_parent().restarting_signal.connect(_preload_blocks)
 	
 	next_colours = [colours.pick_random(), colours.pick_random(), colours.pick_random()]
 	_refresh_next_blocks()
@@ -44,6 +45,7 @@ func _ready() -> void:
 	next_colour = next_colours[0]
 	
 	extra_colours.shuffle()
+
 
 func _process(_delta: float) -> void:
 	if game_over:
@@ -416,3 +418,12 @@ func _animate_next_blocks():
 		$"../Next1".position.y -= 1
 		$"../Next2".position.y -= 1
 		$"../Next3".position.y -= 1
+
+func _preload_blocks():
+	for row in 2:
+		for col in blocks.size():
+			var block = Block.new(colours.pick_random())
+			blocks[col].append(block)
+			block.position.x = block_length * col
+			block.position.y = block_length * (6 - row)
+			add_child(block)
