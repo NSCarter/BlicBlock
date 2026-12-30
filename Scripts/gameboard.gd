@@ -27,7 +27,7 @@ func _ready() -> void:
 	wait_timer = Timer.new()
 	add_child(wait_timer)
 	wait_timer.timeout.connect(_on_wait_timer_timeout)
-	wait_timer.wait_time = 1.0
+	wait_timer.wait_time = 0.5
 	wait_timer.one_shot = true
 	
 	down_delay_timer = Timer.new()
@@ -403,7 +403,7 @@ func _refresh_next_blocks():
 	$"../Next3".add_child(block)
 
 func _animate_next_blocks():
-	if next_blocks_movement == block_length + 25:
+	if next_blocks_movement >= block_length + 25:
 		animating_next_blocks = false
 		next_blocks_movement = 0
 		next_colour = next_colours[0]
@@ -414,10 +414,10 @@ func _animate_next_blocks():
 		$"../Next2".position.y = 230
 		$"../Next3".position.y = 322
 	else:
-		next_blocks_movement += 1
-		$"../Next1".position.y -= 1
-		$"../Next2".position.y -= 1
-		$"../Next3".position.y -= 1
+		next_blocks_movement += 1.5
+		$"../Next1".position.y -= 1.5
+		$"../Next2".position.y -= 1.5
+		$"../Next3".position.y -= 1.5
 
 func _preload_blocks():
 	for row in 2:
