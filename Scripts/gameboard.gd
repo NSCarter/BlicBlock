@@ -420,10 +420,22 @@ func _animate_next_blocks():
 		$"../Next3".position.y -= 1.5
 
 func _preload_blocks():
+	_prefill_blocks()
+	
+	while check_for_tetrominos():
+		blocks = [[], [], [], [], []]
+		_prefill_blocks()
+			
+	for row in 2:
+		for col in blocks.size():
+			var block = blocks[col][row]
+			block.position.x = block_length * col
+			block.position.y = block_length * (6 - row)
+			add_child(block)
+
+
+func _prefill_blocks():
 	for row in 2:
 		for col in blocks.size():
 			var block = Block.new(colours.pick_random())
 			blocks[col].append(block)
-			block.position.x = block_length * col
-			block.position.y = block_length * (6 - row)
-			add_child(block)
